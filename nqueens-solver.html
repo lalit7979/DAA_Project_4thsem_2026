@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>N-Queens Solver with Visualization</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        padding: 40px;
+        max-width: 800px;
+        width: 100%;
+        animation: slideIn 0.5s ease-out;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 30px;
+        font-size: 2.5em;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .controls {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .input-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      label {
+        color: #555;
+        font-weight: 600;
+        font-size: 0.95em;
+      }
+
+      input[type="number"] {
+        width: 100px;
+        padding: 10px 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 1em;
+        transition: all 0.3s ease;
+        color: #333;
+      }
+
+      input[type="number"]:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      button {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.95em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: white;
+      }
+
+      button:hover:not(:disabled) {
+        transform: translateY(-2px);
+      }
+
+      button:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      #generateBtn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      #generateBtn:hover:not(:disabled) {
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+      }
+
+      .solver-controls {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .solver-controls button {
+        min-width: 120px;
+      }
+
+      #startBtn {
+        background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+        box-shadow: 0 4px 15px rgba(39, 174, 96, 0.4);
+      }
+
+      #startBtn:hover:not(:disabled) {
+        box-shadow: 0 6px 20px rgba(39, 174, 96, 0.6);
+      }
+
+      #pauseBtn {
+        background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+        box-shadow: 0 4px 15px rgba(243, 156, 18, 0.4);
+      }
+
+      #pauseBtn:hover:not(:disabled) {
+        box-shadow: 0 6px 20px rgba(243, 156, 18, 0.6);
+      }
+
+      #resetBtn {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+      }
+
+      #resetBtn:hover:not(:disabled) {
+        box-shadow: 0 6px 20px rgba(231, 76, 60, 0.6);
+      }
+
+      .speed-control {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 10px;
+      }
+
+      .speed-control label {
+        font-size: 0.95em;
+        white-space: nowrap;
+      }
+
+      .speed-control input[type="range"] {
+        width: 180px;
+        height: 6px;
+        border-radius: 3px;
+        background: linear-gradient(to right, #667eea, #764ba2);
+        outline: none;
+        -webkit-appearance: none;
+        appearance: none;
+      }
+
+      .speed-control input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+        transition: all 0.2s ease;
+      }
+
+      .speed-control input[type="range"]::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.6);
+      }
+
+      .speed-control input[type="range"]::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        cursor: pointer;
+        border: none;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+        transition: all 0.2s ease;
+      }
+
+      .speed-control input[type="range"]::-moz-range-thumb:hover {
+        transform: scale(1.2);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.6);
+      }
+
+      .speed-value {
+        font-weight: 700;
+        color: #667eea;
+        min-width: 60px;
+        text-align: center;
+        font-size: 0.95em;
+      }
+
+      .stats-panel {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+        padding: 20px;
+        background: linear-gradient(
+          135deg,
+          rgba(102, 126, 234, 0.05) 0%,
+          rgba(118, 75, 162, 0.05) 100%
+        );
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+      }
+
+      .stat-item {
+        text-align: center;
+        padding: 10px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+
+      .stat-label {
+        color: #777;
+        font-size: 0.85em;
+        font-weight: 600;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .stat-value {
+        font-size: 1.8em;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .chessboard-container {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 20px;
+        overflow-x: auto;
+        padding: 20px 0;
+      }
+
+      .chessboard {
+        display: grid;
+        gap: 0;
+        background: #333;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        border: 3px solid #444;
+        min-width: 300px;
+      }
+
+      .cell {
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        background: white;
+        font-size: 0.75em;
+        font-weight: 600;
+        color: #333;
+        padding: 4px;
+        text-align: center;
+        min-width: 40px;
+        min-height: 40px;
+        overflow: hidden;
+      }
+
+      .cell.dark {
+        background: #4a4a4a;
+        color: #e0e0e0;
+      }
+
+      .cell-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 0;
+      }
+
+      .cell .row-label {
+        font-size: 0.8em;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 2px;
+      }
+
+      .cell .col-label {
+        font-size: 0.7em;
+        opacity: 0.7;
+      }
+
+      .queen-container {
+        position: absolute;
+        font-size: 1.8em;
+        display: none;
+        transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      }
+
+      .cell.has-queen .queen-container {
+        display: block;
+      }
+
+      @keyframes placeQueen {
+        0% {
+          transform: scale(0) rotate(-180deg);
+          opacity: 0;
+        }
+        50% {
+          transform: scale(1.3) rotate(10deg);
+        }
+        100% {
+          transform: scale(1) rotate(0deg);
+          opacity: 1;
+        }
+      }
+
+      @keyframes removeQueen {
+        0% {
+          transform: scale(1) rotate(0deg);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.2) rotate(-10deg);
+        }
+        100% {
+          transform: scale(0) rotate(180deg);
+          opacity: 0;
+        }
+      }
+
+      @keyframes highlight {
+        0% {
+          background: rgba(102, 126, 234, 0.1);
+        }
+        100% {
+          background: rgba(102, 126, 234, 0.3);
+        }
+      }
+
+      .cell.place-animation .queen-container {
+        animation: placeQueen 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55)
+          forwards;
+      }
+
+      .cell.remove-animation .queen-container {
+        animation: removeQueen 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55)
+          forwards;
+      }
+
+      .cell.highlight {
+        animation: highlight 0.5s ease;
+      }
+
+      .cell:hover {
+        transform: scale(0.95);
+        box-shadow: inset 0 0 10px rgba(102, 126, 234, 0.3);
+        z-index: 10;
+      }
+
+      .cell.dark:hover {
+        box-shadow: inset 0 0 10px rgba(102, 126, 234, 0.5);
+      }
+
+      .cell.active {
+        transform: scale(0.9);
+        box-shadow: inset 0 0 15px rgba(102, 126, 234, 0.6);
+      }
+
+      .info {
+        text-align: center;
+        color: #667eea;
+        font-weight: 600;
+        font-size: 0.95em;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+        min-height: 24px;
+      }
+
+      .info.success {
+        color: #27ae60;
+        border-left-color: #27ae60;
+      }
+
+      .info.error {
+        color: #e74c3c;
+        border-left-color: #e74c3c;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 600px) {
+        .container {
+          padding: 25px;
+          border-radius: 15px;
+        }
+
+        h1 {
+          font-size: 1.8em;
+          margin-bottom: 20px;
+        }
+
+        .controls {
+          gap: 10px;
+          margin-bottom: 15px;
+          flex-direction: column;
+        }
+
+        .input-group {
+          gap: 8px;
+          width: 100%;
+          justify-content: center;
+        }
+
+        input[type="number"] {
+          width: 90px;
+          padding: 8px 10px;
+          font-size: 0.95em;
+        }
+
+        button {
+          padding: 10px 20px;
+          font-size: 0.9em;
+        }
+
+        .solver-controls {
+          gap: 10px;
+        }
+
+        .speed-control {
+          gap: 10px;
+          padding: 12px;
+        }
+
+        .speed-control input[type="range"] {
+          width: 120px;
+        }
+
+        .stats-panel {
+          grid-template-columns: 1fr;
+          padding: 15px;
+          gap: 10px;
+        }
+
+        .stat-value {
+          font-size: 1.5em;
+        }
+
+        .cell {
+          min-width: 35px;
+          min-height: 35px;
+          padding: 3px;
+          font-size: 0.7em;
+        }
+      }
+
+      @media (max-width: 400px) {
+        .container {
+          padding: 15px;
+        }
+
+        h1 {
+          font-size: 1.5em;
+          margin-bottom: 15px;
+        }
+
+        input[type="number"] {
+          width: 80px;
+          padding: 6px 8px;
+          font-size: 0.9em;
+        }
+
+        button {
+          padding: 8px 16px;
+          font-size: 0.8em;
+          min-width: 100px;
+        }
+
+        .speed-control {
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .speed-control input[type="range"] {
+          width: 100%;
+        }
+
+        .cell {
+          min-width: 30px;
+          min-height: 30px;
+          padding: 2px;
+          font-size: 0.65em;
+        }
+
+        .stat-value {
+          font-size: 1.3em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>N-Queens Solver</h1>
+
+      <div class="controls">
+        <div class="input-group">
+          <label for="gridSize">Board Size (N):</label>
+          <input type="number" id="gridSize" min="1" max="12" value="8" />
+        </div>
+        <button id="generateBtn">Generate Board</button>
+      </div>
+
+      <div class="solver-controls">
+        <button id="startBtn">Start Solver</button>
+        <button id="pauseBtn" disabled>Pause</button>
+        <button id="resetBtn">Reset</button>
+      </div>
+
+      <div class="speed-control">
+        <label for="speedSlider">Animation Speed:</label>
+        <input
+          type="range"
+          id="speedSlider"
+          min="100"
+          max="2000"
+          value="500"
+          step="100"
+        />
+        <span class="speed-value" id="speedValue">500ms</span>
+      </div>
+
+      <div class="stats-panel">
+        <div class="stat-item">
+          <div class="stat-label">Queens Placed</div>
+          <div class="stat-value" id="queensCount">0/8</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Step Count</div>
+          <div class="stat-value" id="stepCount">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Solutions Found</div>
+          <div class="stat-value" id="solutionsCount">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Status</div>
+          <div class="stat-value" id="solverStatus">Ready</div>
+        </div>
+      </div>
+
+      <div class="chessboard-container">
+        <div class="chessboard" id="chessboard"></div>
+      </div>
+
+      <div class="info" id="info">
+        Enter a board size and click "Generate Board" to start. Then click
+        "Start Solver" to visualize the N-Queens algorithm.
+      </div>
+    </div>
+
+    <script>
+      const gridSizeInput = document.getElementById("gridSize");
+      const generateBtn = document.getElementById("generateBtn");
+      const chessboard = document.getElementById("chessboard");
+      const infoDisplay = document.getElementById("info");
+
+      let currentGridSize = 8;
+      let queensOnBoard = new Map();
+      let isSolving = false;
+      let isPaused = false;
+      let solverSpeed = 500;
+      let solverSteps = 0;
+      let solutions = [];
+      let solvePermitted = false;
+
+      // Generate chessboard grid
+      function generateChessboard(n) {
+        if (isNaN(n) || n < 1 || n > 12) {
+          showInfo("Please enter a board size between 1 and 12", "error");
+          return;
+        }
+
+        currentGridSize = n;
+        chessboard.innerHTML = "";
+        chessboard.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+        chessboard.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+
+        for (let row = 0; row < n; row++) {
+          for (let col = 0; col < n; col++) {
+            const cell = document.createElement("div");
+            cell.className = "cell";
+
+            if ((row + col) % 2 === 1) {
+              cell.classList.add("dark");
+            }
+
+            const cellContent = document.createElement("div");
+            cellContent.className = "cell-content";
+
+            const rowLabel = document.createElement("div");
+            rowLabel.className = "row-label";
+            rowLabel.textContent = `R${row + 1}`;
+
+            const colLabel = document.createElement("div");
+            colLabel.className = "col-label";
+            colLabel.textContent = `C${col + 1}`;
+
+            cellContent.appendChild(rowLabel);
+            cellContent.appendChild(colLabel);
+
+            const queenContainer = document.createElement("div");
+            queenContainer.className = "queen-container";
+            queenContainer.textContent = "♛";
+            queenContainer.dataset.row = row;
+            queenContainer.dataset.col = col;
+
+            cell.appendChild(cellContent);
+            cell.appendChild(queenContainer);
+            cell.dataset.row = row;
+            cell.dataset.col = col;
+
+            chessboard.appendChild(cell);
+          }
+        }
+
+        queensOnBoard.clear();
+        solvePermitted = true;
+        document.getElementById("queensCount").textContent = `0/${n}`;
+        document.getElementById("stepCount").textContent = "0";
+        document.getElementById("solutionsCount").textContent = "0";
+        document.getElementById("solverStatus").textContent = "Ready";
+        showInfo(
+          `${n}×${n} board created! Click "Start Solver" to begin.`,
+          "success",
+        );
+      }
+
+      // Place queen on cell
+      function placeQueen(cell, row, col) {
+        const key = `${row}-${col}`;
+        queensOnBoard.set(key, true);
+
+        cell.classList.remove("remove-animation");
+        cell.classList.add("has-queen", "place-animation");
+
+        setTimeout(() => {
+          cell.classList.remove("place-animation");
+        }, 500);
+
+        updateQueensCount();
+      }
+
+      // Remove queen from cell
+      function removeQueen(cell, row, col) {
+        const key = `${row}-${col}`;
+        queensOnBoard.delete(key);
+
+        cell.classList.remove("place-animation");
+        cell.classList.add("remove-animation");
+
+        setTimeout(() => {
+          cell.classList.remove("has-queen", "remove-animation");
+        }, 400);
+
+        updateQueensCount();
+      }
+
+      // Update queens count display
+      function updateQueensCount() {
+        document.getElementById("queensCount").textContent =
+          `${queensOnBoard.size}/${currentGridSize}`;
+      }
+
+      // Highlight cell
+      function highlightCell(cell) {
+        cell.classList.add("highlight");
+        setTimeout(() => {
+          cell.classList.remove("highlight");
+        }, 500);
+      }
+
+      // Show info message
+      function showInfo(message, type = "") {
+        infoDisplay.textContent = message;
+        infoDisplay.className = "info " + type;
+      }
+
+      // Solve N-Queens
+      async function solveNQueens() {
+        solutions = [];
+        solverSteps = 0;
+        isSolving = true;
+        isPaused = false;
+
+        // Disable controls
+        document.getElementById("startBtn").disabled = true;
+        document.getElementById("resetBtn").disabled = true;
+        document.getElementById("generateBtn").disabled = true;
+        document.getElementById("gridSize").disabled = true;
+        document.getElementById("pauseBtn").disabled = false;
+
+        const n = currentGridSize;
+        const board = Array(n)
+          .fill(null)
+          .map(() => Array(n).fill(false));
+
+        function isSafe(row, col) {
+          // Check column
+          for (let i = 0; i < row; i++) {
+            if (board[i][col]) return false;
+          }
+          // Check upper-left diagonal
+          for (let i = row - 1, j = col - 1; i >= 0 && j >= 0; i--, j--) {
+            if (board[i][j]) return false;
+          }
+          // Check upper-right diagonal
+          for (let i = row - 1, j = col + 1; i >= 0 && j < n; i--, j++) {
+            if (board[i][j]) return false;
+          }
+          return true;
+        }
+
+        async function backtrack(row) {
+          // Check pause state
+          while (isPaused) {
+            await new Promise((resolve) => setTimeout(resolve, 100));
+          }
+
+          if (!isSolving) return;
+
+          solverSteps++;
+          document.getElementById("stepCount").textContent = solverSteps;
+
+          if (row === n) {
+            solutions.push(board.map((r) => [...r]));
+            document.getElementById("solutionsCount").textContent =
+              solutions.length;
+            return;
+          }
+
+          for (let col = 0; col < n; col++) {
+            if (isSafe(row, col)) {
+              board[row][col] = true;
+              const index = row * n + col;
+              const cell = document.querySelectorAll(".cell")[index];
+              highlightCell(cell);
+              await new Promise((resolve) => setTimeout(resolve, solverSpeed));
+              await backtrack(row + 1);
+              board[row][col] = false;
+            }
+          }
+        }
+
+        clearAllQueens();
+        await backtrack(0);
+
+        isSolving = false;
+        document.getElementById("pauseBtn").disabled = true;
+        document.getElementById("pauseBtn").textContent = "Pause";
+        document.getElementById("startBtn").disabled = false;
+        document.getElementById("resetBtn").disabled = false;
+        document.getElementById("generateBtn").disabled = false;
+        document.getElementById("gridSize").disabled = false;
+
+        if (solutions.length > 0) {
+          displaySolution(0);
+          showInfo(
+            `✓ Complete! Found ${solutions.length} solution(s) in ${solverSteps} steps.`,
+            "success",
+          );
+          document.getElementById("solverStatus").textContent = "Complete";
+        } else {
+          if (n === 2 || n === 3) {
+            showInfo(`✗ No solution exists for N=${n}.`, "error");
+          } else {
+            showInfo(`✗ No solution found for ${n}×${n} board.`, "error");
+          }
+          document.getElementById("solverStatus").textContent = "No Solution";
+        }
+      }
+
+      // Display solution
+      function displaySolution(index) {
+        clearAllQueens();
+        const n = currentGridSize;
+        const solution = solutions[index];
+        const cells = document.querySelectorAll(".cell");
+
+        solution.forEach((row, rowIndex) => {
+          row.forEach((hasQueen, colIndex) => {
+            if (hasQueen) {
+              const cellIndex = rowIndex * n + colIndex;
+              const cell = cells[cellIndex];
+              placeQueen(cell, rowIndex, colIndex);
+            }
+          });
+        });
+      }
+
+      // Clear all queens
+      function clearAllQueens() {
+        const cells = document.querySelectorAll(".cell.has-queen");
+        cells.forEach((cell) => {
+          const row = parseInt(
+            cell.querySelector(".queen-container").dataset.row,
+          );
+          const col = parseInt(
+            cell.querySelector(".queen-container").dataset.col,
+          );
+          removeQueen(cell, row, col);
+        });
+      }
+
+      // Event listeners
+      generateBtn.addEventListener("click", () => {
+        const n = parseInt(gridSizeInput.value);
+        generateChessboard(n);
+      });
+
+      gridSizeInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          generateBtn.click();
+        }
+      });
+
+      document.getElementById("startBtn").addEventListener("click", () => {
+        if (!isSolving && solvePermitted) {
+          document.getElementById("solverStatus").textContent = "Solving...";
+          solveNQueens();
+        }
+      });
+
+      document.getElementById("pauseBtn").addEventListener("click", () => {
+        isPaused = !isPaused;
+        const btn = document.getElementById("pauseBtn");
+        if (isPaused) {
+          btn.textContent = "Resume";
+          document.getElementById("solverStatus").textContent = "Paused";
+          showInfo("⏸️ Solver paused.", "error");
+        } else {
+          btn.textContent = "Pause";
+          document.getElementById("solverStatus").textContent = "Solving...";
+          showInfo("▶️ Solver resumed.", "success");
+        }
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        isSolving = false;
+        isPaused = false;
+        solverSteps = 0;
+        solutions = [];
+        clearAllQueens();
+        document.getElementById("pauseBtn").disabled = true;
+        document.getElementById("pauseBtn").textContent = "Pause";
+        document.getElementById("startBtn").disabled = false;
+        document.getElementById("stepCount").textContent = "0";
+        document.getElementById("solutionsCount").textContent = "0";
+        document.getElementById("solverStatus").textContent = "Ready";
+        showInfo("Board reset. Ready to solve!", "success");
+      });
+
+      document.getElementById("speedSlider").addEventListener("input", (e) => {
+        solverSpeed = parseInt(e.target.value);
+        document.getElementById("speedValue").textContent = solverSpeed + "ms";
+      });
+
+      // Initialize
+      window.addEventListener("load", () => {
+        generateChessboard(8);
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+
+⚡ Step 9: Performance Optimization
+
+👉 Prompt (no block needed):
+
+Use efficient board representation (1D array instead of 2D)
+Avoid unnecessary DOM updates
+Use requestAnimationFrame for smoother animation
+Limit max N (like 12 or 14)
+📱 Step 10: Mobile Responsiveness
+
+👉 Prompt:
+
+Make chessboard resize based on screen size
+Use flexbox/grid for layout
+Ensure buttons are touch-friendly
+🚀 Final Outcome
+
+After completing all steps, your project will have:
+
+Clean modern UI
+Fully working N-Queens solver
+Step-by-step animation
+Interactive controls
+Optimized performance

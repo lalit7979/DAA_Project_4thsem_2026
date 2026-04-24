@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>N-Queens Visualizer</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        padding: 40px;
+        max-width: 600px;
+        width: 100%;
+        animation: slideIn 0.5s ease-out;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 30px;
+        font-size: 2.5em;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .controls {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .input-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      label {
+        color: #555;
+        font-weight: 600;
+        font-size: 0.95em;
+      }
+
+      input[type="number"] {
+        width: 80px;
+        padding: 10px 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 1em;
+        transition: all 0.3s ease;
+        color: #333;
+      }
+
+      input[type="number"]:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .button-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      button {
+        padding: 12px 28px;
+        border: none;
+        border-radius: 10px;
+        font-size: 1em;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      #startBtn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      #startBtn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+      }
+
+      #startBtn:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      #startBtn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      #resetBtn {
+        background: #f0f0f0;
+        color: #333;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      #resetBtn:hover {
+        background: #e8e8e8;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      #resetBtn:active {
+        transform: translateY(0);
+      }
+
+      .chessboard {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 0;
+        margin-bottom: 20px;
+        aspect-ratio: 1;
+        background: #333;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        min-height: 300px;
+      }
+
+      .cell {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5em;
+        cursor: default;
+        transition: all 0.3s ease;
+        position: relative;
+        background: white;
+      }
+
+      .cell.black {
+        background: #ddd;
+      }
+
+      .cell.queen {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        font-weight: bold;
+        animation: placeQueen 0.4s ease;
+      }
+
+      @keyframes placeQueen {
+        0% {
+          transform: scale(0);
+        }
+        50% {
+          transform: scale(1.2);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .info {
+        text-align: center;
+        color: #667eea;
+        font-weight: 600;
+        font-size: 0.95em;
+        min-height: 24px;
+      }
+
+      .error {
+        color: #e74c3c;
+      }
+
+      .success {
+        color: #27ae60;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 600px) {
+        .container {
+          padding: 25px;
+          border-radius: 15px;
+        }
+
+        h1 {
+          font-size: 1.8em;
+          margin-bottom: 20px;
+        }
+
+        .controls {
+          gap: 10px;
+          margin-bottom: 20px;
+        }
+
+        .input-group {
+          gap: 8px;
+          flex-basis: 100%;
+          justify-content: center;
+        }
+
+        input[type="number"] {
+          width: 70px;
+          padding: 8px 10px;
+          font-size: 0.95em;
+        }
+
+        .button-group {
+          gap: 8px;
+        }
+
+        button {
+          padding: 10px 20px;
+          font-size: 0.9em;
+          flex: 1;
+          min-width: 120px;
+        }
+
+        .chessboard {
+          min-height: 250px;
+        }
+
+        .cell {
+          font-size: 1.2em;
+        }
+      }
+
+      @media (max-width: 400px) {
+        .container {
+          padding: 15px;
+        }
+
+        h1 {
+          font-size: 1.5em;
+          margin-bottom: 15px;
+        }
+
+        button {
+          padding: 8px 16px;
+          font-size: 0.85em;
+        }
+
+        .chessboard {
+          min-height: 200px;
+        }
+
+        input[type="number"] {
+          width: 60px;
+          padding: 6px 8px;
+          font-size: 0.9em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>N-Queens Visualizer</h1>
+
+      <div class="controls">
+        <div class="input-group">
+          <label for="nInput">Board Size (N):</label>
+          <input type="number" id="nInput" min="1" max="15" value="8" />
+        </div>
+        <div class="button-group">
+          <button id="startBtn">Start</button>
+          <button id="resetBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="chessboard" id="chessboard"></div>
+
+      <div class="info" id="info"></div>
+    </div>
+
+    <script>
+      const nInput = document.getElementById("nInput");
+      const startBtn = document.getElementById("startBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const chessboard = document.getElementById("chessboard");
+      const infoDisplay = document.getElementById("info");
+
+      let currentN = 8;
+      let solutions = [];
+      let currentSolutionIndex = 0;
+
+      // N-Queens Solver
+      function solveNQueens(n) {
+        const solutions = [];
+        const board = Array(n)
+          .fill(null)
+          .map(() => Array(n).fill(false));
+
+        function isSafe(row, col) {
+          // Check column
+          for (let i = 0; i < row; i++) {
+            if (board[i][col]) return false;
+          }
+
+          // Check upper left diagonal
+          for (let i = row - 1, j = col - 1; i >= 0 && j >= 0; i--, j--) {
+            if (board[i][j]) return false;
+          }
+
+          // Check upper right diagonal
+          for (let i = row - 1, j = col + 1; i >= 0 && j < n; i--, j++) {
+            if (board[i][j]) return false;
+          }
+
+          return true;
+        }
+
+        function backtrack(row) {
+          if (row === n) {
+            solutions.push(board.map((r) => [...r]));
+            return;
+          }
+
+          for (let col = 0; col < n; col++) {
+            if (isSafe(row, col)) {
+              board[row][col] = true;
+              backtrack(row + 1);
+              board[row][col] = false;
+            }
+          }
+        }
+
+        backtrack(0);
+        return solutions;
+      }
+
+      // Initialize chessboard
+      function initializeBoard(n) {
+        chessboard.innerHTML = "";
+        chessboard.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+
+        for (let i = 0; i < n * n; i++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          const row = Math.floor(i / n);
+          const col = i % n;
+          if ((row + col) % 2 === 1) {
+            cell.classList.add("black");
+          }
+          chessboard.appendChild(cell);
+        }
+      }
+
+      // Visualize solution
+      function visualizeSolution(solution) {
+        const cells = chessboard.querySelectorAll(".cell");
+        cells.forEach((cell) => (cell.textContent = ""));
+
+        solution.forEach((row, rowIndex) => {
+          row.forEach((hasQueen, colIndex) => {
+            if (hasQueen) {
+              const index = rowIndex * currentN + colIndex;
+              cells[index].textContent = "♛";
+              cells[index].classList.add("queen");
+            }
+          });
+        });
+      }
+
+      // Event listeners
+      startBtn.addEventListener("click", () => {
+        const n = parseInt(nInput.value);
+
+        if (isNaN(n) || n < 1 || n > 15) {
+          infoDisplay.textContent = "Please enter a number between 1 and 15";
+          infoDisplay.className = "error";
+          return;
+        }
+
+        if (n === 2 || n === 3) {
+          infoDisplay.textContent = `No solution exists for N=${n}`;
+          infoDisplay.className = "error";
+          initializeBoard(n);
+          return;
+        }
+
+        currentN = n;
+        initializeBoard(n);
+        startBtn.disabled = true;
+
+        // Solve with slight delay for better UX
+        setTimeout(() => {
+          solutions = solveNQueens(n);
+          startBtn.disabled = false;
+
+          if (solutions.length > 0) {
+            currentSolutionIndex = 0;
+            visualizeSolution(solutions[0]);
+            infoDisplay.textContent = `Solution 1 of ${solutions.length} found!`;
+            infoDisplay.className = "success";
+          } else {
+            infoDisplay.textContent = `No solution exists for N=${n}`;
+            infoDisplay.className = "error";
+          }
+        }, 100);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        currentN = 8;
+        nInput.value = 8;
+        initializeBoard(8);
+        infoDisplay.textContent = "";
+        infoDisplay.className = "";
+        solutions = [];
+        currentSolutionIndex = 0;
+        startBtn.disabled = false;
+      });
+
+      // Allow Enter key to start
+      nInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          startBtn.click();
+        }
+      });
+
+      // Initialize on load
+      window.addEventListener("load", () => {
+        initializeBoard(8);
+      });
+
+      // Keyboard navigation for solutions
+      document.addEventListener("keydown", (e) => {
+        if (solutions.length === 0) return;
+
+        if (e.key === "ArrowRight" || e.key === " ") {
+          e.preventDefault();
+          currentSolutionIndex = (currentSolutionIndex + 1) % solutions.length;
+          visualizeSolution(solutions[currentSolutionIndex]);
+          infoDisplay.textContent = `Solution ${currentSolutionIndex + 1} of ${solutions.length}`;
+          infoDisplay.className = "success";
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          currentSolutionIndex =
+            (currentSolutionIndex - 1 + solutions.length) % solutions.length;
+          visualizeSolution(solutions[currentSolutionIndex]);
+          infoDisplay.textContent = `Solution ${currentSolutionIndex + 1} of ${solutions.length}`;
+          infoDisplay.className = "success";
+        }
+      });
+    </script>
+  </body>
+</html>
