@@ -426,31 +426,9 @@ document.getElementById("resetBtn").addEventListener("click", () => {
 document.getElementById("speedSlider").addEventListener("input", (e) => {
     solverSpeed = parseInt(e.target.value);
     document.getElementById("speedValue").textContent = solverSpeed + "ms";
-
-    // Update active preset button
-    const presetBtns = document.querySelectorAll(".preset-btn");
-    presetBtns.forEach(btn => {
-        btn.classList.remove("active");
-        if (parseInt(btn.dataset.speed) === solverSpeed) {
-            btn.classList.add("active");
-        }
-    });
 });
 
-// Handle preset buttons
-document.querySelectorAll(".preset-btn").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-        const speed = parseInt(e.target.dataset.speed);
-        document.getElementById("speedSlider").value = speed;
-        solverSpeed = speed;
-        document.getElementById("speedValue").textContent = speed + "ms";
-
-        // Update button states
-        document.querySelectorAll(".preset-btn").forEach(b => {
-            b.classList.remove("active");
-        });
-        e.target.classList.add("active");
-    });
-    window.addEventListener("load", () => {
-        generateChessboard(8);
-    });
+// Initialize
+window.addEventListener("load", () => {
+    generateChessboard(8);
+});
