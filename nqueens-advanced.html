@@ -713,7 +713,7 @@
       <div class="controls">
         <div class="input-group">
           <label for="gridSize">Board Size (N):</label>
-          <input type="number" id="gridSize" min="1" max="12" value="8" />
+          <input type="number" id="gridSize" min="1" max="14" value="8" />
         </div>
         <button id="generateBtn">Generate Board</button>
       </div>
@@ -802,10 +802,35 @@
       let validPlacementCount = 0;
       let invalidAttemptCount = 0;
 
+      // DOM update batching system
+      let domUpdateQueue = [];
+      let rafScheduled = false;
+
+      function queueDOMUpdate(cell, addClasses, removeClasses) {
+        domUpdateQueue.push({ cell, addClasses, removeClasses });
+
+        if (!rafScheduled) {
+          rafScheduled = true;
+          requestAnimationFrame(() => {
+            // Process all queued updates in a single frame
+            domUpdateQueue.forEach(({ cell, addClasses, removeClasses }) => {
+              if (addClasses) {
+                cell.classList.add(...addClasses);
+              }
+              if (removeClasses) {
+                cell.classList.remove(...removeClasses);
+              }
+            });
+            domUpdateQueue = [];
+            rafScheduled = false;
+          });
+        }
+      }
+
       // Generate chessboard grid
       function generateChessboard(n) {
-        if (isNaN(n) || n < 1 || n > 12) {
-          showInfo("Please enter a board size between 1 and 12", "error");
+        if (isNaN(n) || n < 1 || n > 14) {
+          showInfo("Please enter a board size between 1 and 14", "error");
           return;
         }
 
@@ -871,12 +896,19 @@
         const key = `${row}-${col}`;
         queensOnBoard.set(key, true);
 
-        cell.classList.remove("remove-animation", "invalid-highlight");
-        cell.classList.add("has-queen", "place-animation", "valid-highlight");
+        queueDOMUpdate(
+          cell,
+          ["has-queen", "place-animation", "valid-highlight"],
+          ["remove-animation", "invalid-highlight"],
+        );
 
-        setTimeout(() => {
-          cell.classList.remove("place-animation");
-        }, 500);
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            requestAnimationFrame(() => {
+              queueDOMUpdate(cell, [], ["place-animation"]);
+            });
+          }, 500);
+        });
 
         validPlacementCount++;
         updateQueensCount();
@@ -888,12 +920,19 @@
         const key = `${row}-${col}`;
         queensOnBoard.delete(key);
 
-        cell.classList.remove("place-animation", "valid-highlight");
-        cell.classList.add("remove-animation");
+        queueDOMUpdate(
+          cell,
+          ["remove-animation"],
+          ["place-animation", "valid-highlight"],
+        );
 
-        setTimeout(() => {
-          cell.classList.remove("has-queen", "remove-animation");
-        }, 400);
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            requestAnimationFrame(() => {
+              queueDOMUpdate(cell, [], ["has-queen", "remove-animation"]);
+            });
+          }, 400);
+        });
 
         updateQueensCount();
       }
@@ -907,21 +946,27 @@
       // Highlight cell (neutral/exploring)
       function highlightCell(cell, isValid = true) {
         if (isValid) {
-          cell.classList.add("highlight");
-          setTimeout(() => {
-            cell.classList.remove("highlight");
-          }, 500);
+          queueDOMUpdate(cell, ["highlight"], []);
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              requestAnimationFrame(() => {
+                queueDOMUpdate(cell, [], ["highlight"]);
+              });
+            }, 500);
+          });
         }
       }
 
       // Show invalid placement with animation
       function showInvalidPlacement(cell) {
-        cell.classList.add("invalid-highlight");
+        queueDOMUpdate(cell, ["invalid-highlight"], []);
         invalidAttemptCount++;
         playSound("error");
 
         setTimeout(() => {
-          cell.classList.remove("invalid-highlight");
+          requestAnimationFrame(() => {
+            queueDOMUpdate(cell, [], ["invalid-highlight"]);
+          });
         }, 600);
       }
 
@@ -981,21 +1026,31 @@
         document.getElementById("pauseBtn").disabled = false;
 
         const n = currentGridSize;
-        const board = Array(n)
-          .fill(null)
-          .map(() => Array(n).fill(false));
+        // Use 1D array for better memory efficiency
+        const board = new Uint8Array(n * n);
+        // Track occupied columns and diagonals for O(1) lookup
+        const usedCols = new Uint8Array(n);
+        // Main diagonals: (row - col) ranges from -(n-1) to (n-1)
+        const usedDiags = new Uint8Array(2 * n - 1);
+        // Anti-diagonals: (row + col) ranges from 0 to 2*(n-1)
+        const usedAntiDiags = new Uint8Array(2 * n - 1);
 
         function isSafe(row, col) {
-          for (let i = 0; i < row; i++) {
-            if (board[i][col]) return false;
-          }
-          for (let i = row - 1, j = col - 1; i >= 0 && j >= 0; i--, j--) {
-            if (board[i][j]) return false;
-          }
-          for (let i = row - 1, j = col + 1; i >= 0 && j < n; i--, j++) {
-            if (board[i][j]) return false;
-          }
+          // Check column
+          if (usedCols[col]) return false;
+          // Check main diagonal (top-left to bottom-right)
+          if (usedDiags[row - col + n - 1]) return false;
+          // Check anti-diagonal (top-right to bottom-left)
+          if (usedAntiDiags[row + col]) return false;
           return true;
+        }
+
+        function markQueen(row, col, value) {
+          const idx = row * n + col;
+          board[idx] = value;
+          usedCols[col] = value;
+          usedDiags[row - col + n - 1] = value;
+          usedAntiDiags[row + col] = value;
         }
 
         async function backtrack(row) {
@@ -1009,7 +1064,16 @@
           document.getElementById("stepCount").textContent = solverSteps;
 
           if (row === n) {
-            solutions.push(board.map((r) => [...r]));
+            // Convert 1D board to 2D array for storage
+            const solution = [];
+            for (let r = 0; r < n; r++) {
+              const rowArr = [];
+              for (let c = 0; c < n; c++) {
+                rowArr.push(Boolean(board[r * n + c]));
+              }
+              solution.push(rowArr);
+            }
+            solutions.push(solution);
             document.getElementById("solutionsCount").textContent =
               solutions.length;
             return;
@@ -1020,11 +1084,11 @@
             const cell = document.querySelectorAll(".cell")[index];
 
             if (isSafe(row, col)) {
-              board[row][col] = true;
+              markQueen(row, col, 1);
               highlightCell(cell, true);
               await new Promise((resolve) => setTimeout(resolve, solverSpeed));
               await backtrack(row + 1);
-              board[row][col] = false;
+              markQueen(row, col, 0);
             } else {
               showInvalidPlacement(cell);
               await new Promise((resolve) =>
