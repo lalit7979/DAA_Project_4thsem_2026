@@ -50,6 +50,8 @@ function generateChessboard(n) {
     chessboard.innerHTML = "";
     chessboard.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
     chessboard.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+    chessboard.setAttribute("aria-label", `${n} by ${n} chessboard`);
+    document.getElementById("boardLabel").textContent = `${n} × ${n} BOARD`;
 
     for (let row = 0; row < n; row++) {
         for (let col = 0; col < n; col++) {
